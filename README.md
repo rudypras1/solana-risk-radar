@@ -2,93 +2,102 @@
 
 ![Solana Risk Radar](assets/demo-screenshot.png)
 
-Aplikasi web konsumen **read-only** untuk mengecek risiko token Solana memakai **CoinGecko API** sebagai sumber data inti. Dibangun untuk Superteam CoinGecko Long Tail Consumer Apps + Build Station.
+A **read-only** consumer web app that checks Solana token risk using the **CoinGecko API** as its core data source. Built for the Superteam CoinGecko Long Tail Consumer Apps hackathon and Build Station.
 
-Cari nama, simbol, atau alamat kontrak Solana, lalu lihat:
+**English is the default UI language**, with a working **EN / ID toggle** in the header for Indonesian users. The toggle translates the main interface, dynamic status messages, token detail labels, warnings, and risk-score breakdown.
 
-- harga, market cap, FDV, dan volume 24 jam;
-- perubahan harga 24 jam dan 7 hari;
-- likuiditas reserve pool Solana dari endpoint onchain CoinGecko (bila plan API mengizinkan);
-- all-time high, jarak dari ATH, dan umur ATH;
-- skor risiko transparan 0–100 beserta rincian tiap komponen;
-- peringatan eksplisit bila data hilang — data tidak pernah dikarang.
+Search by name, symbol, or Solana contract address, then see:
 
-> Skor ini ringkasan data pasar, **bukan nasihat finansial**, bukan audit keamanan kontrak, dan bukan rekomendasi beli/jual.
+- price, market cap, FDV, and 24-hour volume;
+- 24-hour and 7-day price changes;
+- Solana pool reserve liquidity from CoinGecko's onchain endpoint (when the API plan allows it);
+- all-time high, distance from ATH, and ATH age;
+- a transparent 0–100 risk score with a component-by-component breakdown;
+- explicit warnings when data is missing — data is never invented.
 
-## Cara menjalankan
+> This score summarises market data. It is **not financial advice**, not a contract security audit, and not a buy/sell recommendation.
 
-Butuh Node.js 18+ (tanpa dependensi npm).
+## Run it
+
+Requires Node.js 18+ (no npm dependencies).
 
 ```bash
 npm start
-# buka http://localhost:4173
+# open http://localhost:4173
 ```
 
-Mode bawaan adalah CoinGecko publik **keyless**. Endpoint pasar (`/search`, `/coins/markets`, `/coins/{id}`) bisa jalan tanpa key dengan rate limit ketat, tetapi endpoint pool onchain menolak request tanpa API key (terverifikasi: HTTP 401). Untuk data likuiditas dan rate limit lebih longgar, pakai API key demo/analyst lewat environment — key disisipkan server lokal, tidak pernah dikirim ke browser:
+The default mode is CoinGecko public **keyless** access. Market endpoints (`/search`, `/coins/markets`, `/coins/{id}`) work without a key under strict rate limits, but the onchain pool endpoint rejects keyless requests (verified: HTTP 401). For liquidity data and higher limits, provide a demo/analyst API key through the environment — the local server injects it and never sends it to the browser:
 
 ```bash
-# Demo (gratis)
-COINGECKO_API_KEY=isi_key_demo COINGECKO_PLAN=demo npm start
+# Demo (free)
+COINGECKO_API_KEY=your_demo_key COINGECKO_PLAN=demo npm start
 
-# Analyst / plan berbayar lain
-COINGECKO_API_KEY=isi_key_analyst COINGECKO_PLAN=analyst npm start
+# Analyst / other paid plans
+COINGECKO_API_KEY=your_analyst_key COINGECKO_PLAN=analyst npm start
 ```
 
 - Demo: base `https://api.coingecko.com/api/v3`, header `x-cg-demo-api-key`.
-- Analyst/berbayar: base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`.
-- `.env.example` berisi contoh variabel; jangan commit key asli.
-- `config.example.js` bisa disalin ke `config.js` (diabaikan git) untuk override `apiBase`. Key di file browser akan terlihat pengunjung — cara aman adalah proxy server di atas.
+- Analyst/paid: base `https://pro-api.coingecko.com/api/v3`, header `x-cg-pro-api-key`.
+- `.env.example` shows the variables; never commit a real key.
+- `config.example.js` can be copied to `config.js` (git-ignored) to override `apiBase`. A key in a browser file is visible to visitors — the server proxy above is the safe route.
 
-Deploy statis murni (GitHub Pages/Vercel static/Netlify) juga bisa: di luar localhost, app otomatis memanggil `https://api.coingecko.com/api/v3` secara keyless. Untuk deploy publik dengan key, jalankan `server.mjs` (atau fungsi serverless setara) dan simpan key di secret hosting.
+Pure static deployment (GitHub Pages / Vercel static / Netlify) also works: outside localhost, the app calls `https://api.coingecko.com/api/v3` keyless. For a public deployment with a key, run `server.mjs` (or an equivalent serverless function) and store the key in hosting secrets.
 
-## Endpoint CoinGecko yang dipakai
+## CoinGecko endpoints used
 
-| Kebutuhan | Endpoint |
+| Need | Endpoint |
 |---|---|
-| Pencarian token | `GET /search?query=…` |
-| Harga, mcap, volume, 24j/7h, ATH | `GET /coins/markets?vs_currency=usd&ids=…&price_change_percentage=24h,7d` |
-| Metadata, kontrak Solana, ATH date | `GET /coins/{id}` |
-| Token dari alamat kontrak | `GET /coins/solana/contract/{contract_address}` |
-| Likuiditas pool | `GET /onchain/networks/solana/tokens/{token_address}/pools` |
+| Token search | `GET /search?query=…` |
+| Price, market cap, volume, 24h/7d, ATH | `GET /coins/markets?vs_currency=usd&ids=…&price_change_percentage=24h,7d` |
+| Metadata, Solana contract, ATH date | `GET /coins/{id}` |
+| Token by contract address | `GET /coins/solana/contract/{contract_address}` |
+| Pool liquidity | `GET /onchain/networks/solana/tokens/{token_address}/pools` |
 
-Proxy lokal (`server.mjs`) hanya meneruskan lima pola endpoint read-only di atas.
+The local proxy (`server.mjs`) only forwards the five read-only endpoint patterns above.
 
-## Skor risiko
+## Risk score
 
-Makin tinggi makin berisiko. Bobot: likuiditas pool 25%, volume/market cap 15%, ukuran market cap 15%, volatilitas 24j/7h 15%, jarak dari ATH 10%, dilusi FDV/market cap 10%, umur ATH 5%, peringkat market cap 5%.
+Higher means riskier. Weights: pool liquidity 25%, volume/market cap 15%, market cap size 15%, 24h/7d volatility 15%, distance from ATH 10%, FDV/market cap dilution 10%, ATH age 5%, market cap rank 5%.
 
-Komponen yang datanya hilang dikeluarkan dari perhitungan, bobot sisanya dinormalisasi ulang, dan **keyakinan data** ditampilkan (persentase bobot yang benar-benar terisi). SOL diperlakukan sebagai aset native; likuiditasnya dibaca dari pool wrapped SOL.
+Components with missing data are excluded, remaining weights are renormalised, and **data confidence** is shown (the percentage of total weight actually filled). SOL is treated as the native asset; its liquidity is read from wrapped SOL pools.
 
-## Test
+## Tests
 
 ```bash
-npm test          # unit test skor + smoke server lokal (tanpa jaringan)
-npm run smoke:live  # memanggil CoinGecko sungguhan (search, markets, detail, pool)
+npm test            # risk-score unit tests + local server smoke test (no network)
+npm run smoke:live  # calls real CoinGecko (search, markets, detail, pools)
 ```
 
-Di lingkungan berproxy: `NODE_USE_ENV_PROXY=1 npm run smoke:live`.
+In proxied environments: `NODE_USE_ENV_PROXY=1 npm run smoke:live`.
 
-Hasil verifikasi saat build (11 Des 2026): 4/4 unit test lolos, smoke lokal lolos, live smoke mendapat HTTP 200 untuk `/search`, `/coins/markets`, dan `/coins/{id}`; endpoint pool membalas 401 dalam mode keyless sesuai batas plan, dan UI menampilkan peringatan tersebut.
+Verification at build time (11 Dec 2026): 4/4 unit tests passed, local smoke passed, live smoke returned HTTP 200 for `/search`, `/coins/markets`, and `/coins/{id}`; the pool endpoint returned 401 in keyless mode as expected for that plan, and the UI surfaces that warning.
 
-## Struktur
+## Demo videos
+
+- `assets/demo-video-en.mp4` — English narration (60–90s) with burned-in Indonesian subtitles, for global judges.
+- `assets/demo-video.mp4` — Indonesian narration version.
+
+## Structure
 
 ```
-index.html          UI
-styles.css          gaya
-app.js              pencarian, detail token, render skor
-risk.js             mesin skor murni (dipakai browser + test)
-server.mjs          server statis + proxy CoinGecko ber-allowlist
-config.example.js   contoh override browser (tanpa key)
+index.html          UI (English default, EN/ID toggle)
+styles.css          styles
+app.js              search, token detail, score rendering, EN/ID i18n
+risk.js             pure scoring engine (browser + tests, EN/ID labels)
+server.mjs          static server + allowlisted CoinGecko proxy
+config.example.js   browser override example (no key)
 assets/logo.svg     logo
-assets/demo-screenshot.png  screenshot demo data live
-test/               unit test, smoke lokal, live smoke
+assets/demo-screenshot.png  live-data demo screenshot
+assets/demo-video-en.mp4    English demo video, Indonesian subtitles
+assets/demo-video.mp4       Indonesian demo video
+test/               unit tests, local smoke, live smoke
 ```
 
-## Keterbatasan
+## Limitations
 
-- Rate limit keyless ketat; pencarian beruntun bisa kena HTTP 429.
-- Likuiditas pool butuh API key; total reserve dihitung dari halaman pertama pool teratas, bukan seluruh pool.
-- Hasil pencarian CoinGecko bisa memuat aset non-Solana; app menandai bila kontrak Solana tidak terverifikasi di metadata.
-- Skor tidak menilai keamanan kontrak, holder, tim, atau legalitas.
+- Keyless rate limits are strict; repeated searches can hit HTTP 429.
+- Pool liquidity requires an API key; total reserves are summed from the first page of top pools, not every pool.
+- CoinGecko search can return non-Solana assets; the app flags when no Solana contract is verified in metadata.
+- The score does not assess contract safety, holders, team, or legality.
 
-Data oleh [CoinGecko](https://www.coingecko.com/). Lisensi MIT.
+Data by [CoinGecko](https://www.coingecko.com/). MIT license.
