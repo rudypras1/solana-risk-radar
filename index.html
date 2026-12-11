@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solana Risk Radar — Cek Risiko Token Solana</title>
+  <meta name="description" content="Aplikasi konsumen read-only untuk membaca harga, likuiditas, volatilitas, dan skor risiko transparan token Solana dari CoinGecko API. Bukan nasihat finansial.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Solana Risk Radar">
+      <img src="assets/logo.svg" alt="" width="42" height="42">
+      <span><strong>Solana Risk Radar</strong><small>Read-only token risk checker</small></span>
+    </a>
+    <span class="badge" id="apiMode">CoinGecko API</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Long-tail consumer app · Solana · CoinGecko</p>
+      <h1>Cek risiko token sebelum ikut hype.</h1>
+      <p class="lede">Cari nama, simbol, atau alamat kontrak Solana. Radar membaca harga, market cap, volume, pergerakan 24 jam/7 hari, likuiditas pool, umur ATH, dan dilusi — lalu menjelaskan skornya, bukan menyembunyikannya.</p>
+
+      <form id="searchForm" class="search" autocomplete="off">
+        <label class="sr-only" for="query">Cari token Solana</label>
+        <input id="query" name="query" type="search" placeholder="Contoh: solana, jupiter, bonk, atau alamat kontrak…" required>
+        <button type="submit">Pindai</button>
+      </form>
+      <div class="chips" aria-label="Pencarian cepat">
+        <button type="button" data-q="solana">SOL</button>
+        <button type="button" data-q="jupiter">Jupiter</button>
+        <button type="button" data-q="bonk">Bonk</button>
+        <button type="button" data-q="dogwifhat">dogwifhat</button>
+      </div>
+      <p class="hint">Tanpa wallet, tanpa transaksi, tanpa janji cuan. Skor 0–100: makin tinggi, makin berisiko menurut data pasar yang tersedia.</p>
+    </section>
+
+    <section id="status" class="status" role="status" aria-live="polite">Memuat data Solana dari CoinGecko…</section>
+
+    <section class="layout">
+      <aside class="panel results-panel">
+        <div class="panel-head"><h2>Hasil pencarian</h2><span id="resultCount"></span></div>
+        <div id="results" class="results"></div>
+      </aside>
+
+      <article class="panel detail-panel" id="detail">
+        <div class="empty">
+          <img src="assets/logo.svg" alt="" width="72" height="72">
+          <h2>Pilih token untuk dipindai</h2>
+          <p>Detail risiko akan muncul di sini setelah data CoinGecko diterima.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel method">
+      <h2>Cara skor dihitung</h2>
+      <div class="method-grid">
+        <div><strong>25%</strong><span>Likuiditas reserve pool</span></div>
+        <div><strong>15%</strong><span>Volume / market cap</span></div>
+        <div><strong>15%</strong><span>Ukuran market cap</span></div>
+        <div><strong>15%</strong><span>Volatilitas 24j/7h</span></div>
+        <div><strong>10%</strong><span>Jarak dari ATH</span></div>
+        <div><strong>10%</strong><span>Dilusi FDV</span></div>
+        <div><strong>10%</strong><span>Umur ATH + peringkat</span></div>
+      </div>
+      <p>Data yang hilang tidak dikarang: komponennya dikeluarkan, bobot dinormalisasi ulang, dan tingkat keyakinan data diturunkan. Skor ini tidak memeriksa keamanan kontrak, distribusi holder, tim, atau legalitas.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data oleh <a href="https://www.coingecko.com/" rel="noreferrer">CoinGecko</a>. Bukan nasihat finansial. Selalu verifikasi kontrak resmi sebelum bertransaksi di tempat lain.</p>
+  </footer>
+
+  <script src="config.js" onerror="void 0"></script>
+  <script src="risk.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
